@@ -1,4 +1,4 @@
-<h1 align="center">LiveFlow</h1>
+<h1 align="center"><img src="docs/banner.svg" width="100%" alt="LiveFlow"></h1>
 
 <p align="center"><b>Talk through a process and watch an editable flowchart build itself, one sentence at a time.</b></p>
 
