@@ -17,12 +17,14 @@ export const ProcessNode = memo(({ data, selected }: NodeProps) => {
       <Handle
         type="target"
         position={Position.Top}
+        id="top"
         className="flow-handle handle-input handle-top"
         title="Input"
       />
       <Handle
         type="target"
         position={Position.Left}
+        id="left"
         className="flow-handle handle-input handle-left"
       />
 
@@ -49,12 +51,14 @@ export const ProcessNode = memo(({ data, selected }: NodeProps) => {
       <Handle
         type="source"
         position={Position.Right}
+        id="right"
         className="flow-handle handle-output handle-right"
         title="Next step"
       />
       <Handle
         type="source"
         position={Position.Bottom}
+        id="bottom"
         className="flow-handle handle-output handle-bottom"
         title="Next step"
       />

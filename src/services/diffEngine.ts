@@ -131,6 +131,21 @@ export function extractAndParseJSON(rawText: string): GraphDiff {
 }
 
 /**
+ * Where the next spoken step should attach.
+ *
+ * Normally that is the newest node. Right after an "if ... otherwise ..." sentence the newest
+ * node is the "No" branch, but people carry on describing the main path, so use "Yes" instead.
+ */
+export function findContinuationNodeId(state: CompactGraphState): string | undefined {
+  const last = state.nodes[state.nodes.length - 1];
+  if (!last) return undefined;
+  const noEdge = state.edges.find((e) => e.target === last.id && e.label === 'No');
+  if (!noEdge) return last.id;
+  const yesEdge = state.edges.find((e) => e.source === noEdge.source && e.label === 'Yes');
+  return yesEdge ? yesEdge.target : last.id;
+}
+
+/**
  * Intelligent Built-in Offline Semantic Rule Engine
  * Produces crisp, professional flowcharts instantly without requiring any GPU or local LLM setup.
  */
@@ -153,7 +168,7 @@ export function parseChunkWithBuiltinEngine(
   };
 
   const lastNode = currentState.nodes[currentState.nodes.length - 1];
-  let lastNodeId = lastNode ? lastNode.id : undefined;
+  let lastNodeId = findContinuationNodeId(currentState);
 
   const newNodes: GraphDiff['new_nodes'] = [];
   const newEdges: GraphDiff['new_edges'] = [];
@@ -328,20 +343,10 @@ export function parseChunkWithBuiltinEngine(
   };
 }
 
-function isTerminalLabel(text: string): boolean {
-  const lower = text.toLowerCase();
-  return (
-    lower.includes('complete') ||
-    lower.includes('finish') ||
-    lower.includes('done') ||
-    lower.includes('end') ||
-    lower.includes('terminate') ||
-    lower.includes('stop') ||
-    lower.includes('exit') ||
-    lower.includes('success') ||
-    lower.includes('failed') ||
-    lower.includes('cancel') ||
-    lower.includes('abort')
+/** Whole words only: a plain substring check would treat "Send invoice" as an END step. */
+export function isTerminalLabel(text: string): boolean {
+  return /\b(complet(e|es|ed)|finish(es|ed)?|done|ends?|ended|terminat(e|es|ed)|stops?|stopped|exits?|success|successful|failed|cancel(s|led|ed)?|abort(s|ed)?)\b/i.test(
+    text
   );
 }
 

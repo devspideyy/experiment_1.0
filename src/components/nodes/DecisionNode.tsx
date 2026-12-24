@@ -18,12 +18,14 @@ export const DecisionNode = memo(({ data, selected }: NodeProps) => {
       <Handle
         type="target"
         position={Position.Top}
+        id="top"
         className="flow-handle handle-input handle-top"
         title="Input trigger"
       />
       <Handle
         type="target"
         position={Position.Left}
+        id="left"
         className="flow-handle handle-input handle-left"
       />
 

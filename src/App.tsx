@@ -28,7 +28,10 @@ import { SettingsModal } from './components/SettingsModal.tsx';
 import { NodeEditorModal } from './components/NodeEditorModal.tsx';
 import { useSpeechRecognition } from './hooks/useSpeechRecognition.ts';
 import { extractGraphDiff } from './services/diffEngine.ts';
-import { getLayoutedElements } from './services/layoutEngine.ts';
+import { attachEdgeHandles, getLayoutedElements } from './services/layoutEngine.ts';
+
+// Leaves room for the input console that floats over the bottom of the canvas
+const FIT_PADDING = { top: '40px', right: 0.1, bottom: '190px', left: 0.1 } as const;
 
 const DEFAULT_SETTINGS: ProviderSettings = {
   provider: 'offline', // Default to instant offline engine so it works immediately with zero setup!
@@ -209,7 +212,6 @@ export function App() {
             id: edgeId,
             source: ne.source,
             target: ne.target,
-            sourceHandle: ne.condition === 'No' || ne.label === 'No' ? 'no' : 'yes',
             label: ne.label || ne.condition,
             type: 'smoothstep',
             animated: true,
@@ -241,7 +243,11 @@ export function App() {
           };
         });
 
-        const mergedEdges = [...updatedEdges, ...newlyCreatedEdges];
+        const mergedEdges = attachEdgeHandles(
+          mergedNodes,
+          [...updatedEdges, ...newlyCreatedEdges],
+          settings.layoutDirection
+        );
 
         // Run Dagre Layout engine
         let finalNodes = mergedNodes;
@@ -259,7 +265,7 @@ export function App() {
         // Auto-center view smoothly
         setTimeout(() => {
           if (rfInstance) {
-            rfInstance.fitView({ padding: 0.2, duration: 400 });
+            rfInstance.fitView({ padding: FIT_PADDING, duration: 400 });
           }
         }, 50);
 
@@ -344,7 +350,7 @@ export function App() {
       setEdges([...layouted.edges]);
       setTimeout(() => {
         if (rfInstance) {
-          rfInstance.fitView({ padding: 0.2, duration: 400 });
+          rfInstance.fitView({ padding: FIT_PADDING, duration: 400 });
         }
       }, 40);
     },
@@ -374,7 +380,7 @@ export function App() {
   // Fit View
   const handleFitView = useCallback(() => {
     if (rfInstance) {
-      rfInstance.fitView({ padding: 0.25, duration: 400 });
+      rfInstance.fitView({ padding: FIT_PADDING, duration: 400 });
     }
   }, [rfInstance]);
 
@@ -518,7 +524,7 @@ export function App() {
           onNodeDoubleClick={onNodeDoubleClick}
           onInit={(instance) => setRfInstance(instance)}
           fitView
-          fitViewOptions={{ padding: 0.25 }}
+          fitViewOptions={{ padding: FIT_PADDING }}
           minZoom={0.15}
           maxZoom={2.5}
           className="react-flow-canvas"

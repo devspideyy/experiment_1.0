@@ -216,6 +216,20 @@ html, body, #root {
   gap: 9px;
 }
 
+/* The toolbar needs about 1700px on one line; below that, wrap it instead of overflowing. */
+@media (max-width: 1700px) {
+  .app-header {
+    height: auto;
+    min-height: 64px;
+    padding: 10px 22px;
+    flex-wrap: wrap;
+  }
+
+  .header-right {
+    flex-wrap: wrap;
+  }
+}
+
 .provider-selector-container {
   display: flex;
   align-items: center;
